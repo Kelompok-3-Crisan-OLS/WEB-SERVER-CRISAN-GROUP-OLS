@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelompok 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            background: #0a0f2d;
+        }
+
+        /* Background yang lebih lembut */
+        .bg-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(100, 150, 255, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(255, 200, 100, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(80, 60, 180, 0.3) 0%, transparent 60%),
+                #0a0f2d;
+            z-index: -3;
+        }
+
+        /* BINTANG BERGERAK KE ATAS (meteor pelan) */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            animation: meteor 8s linear infinite;
+        }
+        @keyframes meteor {
+            0% {
+                transform: translateY(120vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-50px) translateX(80px) rotate(30deg);
+                opacity: 0;
+            }
+        }
+
+        /* BULAN BERGERAK (orbit + rotasi halus) */
+        .moon-container {
+            position: absolute;
+            bottom: 15%;
+            right: 10%;
+            width: 200px;
+            height: 200px;
+            animation: orbit 30s linear infinite;
+            z-index: 1;
+        }
+        .moon {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle at 30% 30%, #f0f0f0, #bbb);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 60px rgba(255, 255, 255, 0.4),
+                0 0 120px rgba(173, 216, 255, 0.3),
+                inset -20px -20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            animation: rotate-moon 20s linear infinite;
+        }
+        @keyframes orbit {
+            0% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-60px) translateY(-40px); }
+            50% { transform: translateX(-100px) translateY(20px); }
+            75% { transform: translateX(-40px) translateY(50px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+        @keyframes rotate-moon {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Nebula Bergerak yang lebih lembut */
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            animation: drift 25s ease-in-out infinite;
+        }
+        .nebula:nth-child(1) { 
+            top: 15%; left: 5%; width: 550px; height: 450px; 
+            background: radial-gradient(circle, rgba(100, 150, 255, 0.15), transparent); 
+        }
+        .nebula:nth-child(2) { 
+            bottom: 25%; right: 10%; width: 400px; height: 400px; 
+            background: radial-gradient(circle, rgba(255, 200, 100, 0.12), transparent); 
+        }
+        @keyframes drift {
+            0%, 100% { transform: translateX(0) translateY(0) scale(1); }
+            50% { transform: translateX(70px) translateY(-50px) scale(1.1); }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 15, 45, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: -1;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+            z-index: 10;
+        }
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #6496ff, #ffc864, #64d2ff, #a0ff64);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 6s ease infinite, glow 2s infinite alternate;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes glow {
+            0% { text-shadow: 0 0 20px rgba(100, 150, 255, 0.5); }
+            100% { text-shadow: 0 0 40px rgba(255, 200, 100, 0.5), 0 0 60px rgba(100, 210, 255, 0.5); }
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            justify-items: center;
+            margin-bottom: 250px;
+        }
+
+        .member-card {
+            width: 220px;
+            text-align: center;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .foto-wrapper {
+            width: 200px;
+            height: 150px;
+            margin: 0 auto 15px;
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            border: 2px solid transparent;
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .foto-wrapper:hover {
+            transform: translateY(-18px) scale(1.1);
+            border: 2px solid #6496ff;
+            box-shadow: 
+                0 25px 50px rgba(100, 150, 255, 0.3),
+                0 0 40px rgba(255, 200, 100, 0.4),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .foto-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .foto-wrapper:hover img {
+            transform: scale(1.2);
+        }
+
+        .foto-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(100, 150, 255, 0.15), rgba(255, 200, 100, 0.15));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .foto-wrapper:hover::after {
+            opacity: 1;
+        }
+
+        .name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 8px 0 4px;
+            color: #6496ff;
+            text-shadow: 0 0 10px rgba(100, 150, 255, 0.4);
+        }
+
+        .desc {
+            font-size: 0.9rem;
+            color: #ffd8aa;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* Modal untuk detail anggota */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a2347, #2a3560);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(100, 150, 255, 0.5);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            position: relative;
+            animation: modalFade 0.3s ease-out;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            color: #ffc864;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ffaa00;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #ffc864;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .modal-header p {
+            color: #a0ff64;
+            font-style: italic;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-info {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .modal-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-details {
+            flex: 1;
+        }
+
+        .modal-details p {
+            margin-bottom: 10px;
+            color: #e0e0ff;
+        }
+
+        .modal-social {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(100, 150, 255, 0.2);
+            color: #6496ff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+        }
+
+        .social-btn:hover {
+            background: rgba(100, 150, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            font-size: 0.95rem;
+            color: #ccc;
+            position: relative;
+            z-index: 10;
+            margin-top: 50px;
+        }
+        footer a {
+            color: #6496ff;
+            text-decoration: none;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(100, 150, 255, 0.5);
+        }
+        footer a:hover {
+            color: #ffc864;
+            text-shadow: 0 0 15px rgba(255, 200, 100, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 2.5rem; }
+            .moon-container { width: 140px; height: 140px; right: 5%; bottom: 10%; }
+            .moon { width: 120px; height: 120px; }
+            .gallery { gap: 30px; }
+            .member-card { width: 180px; }
+            .foto-wrapper { width: 160px; height: 140px; }
+            .modal-info { flex-direction: column; }
+            .modal-img { align-self: center; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Background -->
+    <div class="bg-container"></div>
+    <div class="overlay"></div>
+
+    <!-- Nebula -->
+    <div class="nebula"></div>
+    <div class="nebula"></div>
+
+    <!-- BULAN BERGERAK -->
+    <div class="moon-container">
+        <div class="moon"></div>
+    </div>
+
+    <!-- BINTANG BERGERAK -->
+    <div class="stars" id="stars"></div>
+
+    <header>
+        <h1>Kelompok 3</h1>
+    </header>
+
+    <div class="container">
+        <div class="gallery">
+
+            <!-- Anggota 1 -->
+            <div class="member-card" onclick="showMember(1)">
+                <div class="foto-wrapper">
+                    <img src="gambar/Foto Ihsan.jpg" alt="Ihsan">
+                </div>
+                <div class="name">Ihsan Rahmat</div>
+                <div class="desc">Pagaweanna Barang Hakan</div>
+            </div>
+
+            <!-- Anggota 2 -->
+            <div class="member-card" onclick="showMember(2)">
+                <div class="foto-wrapper">
+                    <img src="gambar/Foto Hudan.jpg" alt="Hudan">
+                </div>
+                <div class="name">Hudan Amirulloh J</div>
+                <div class="desc">Gawena Hardolin</div>
+            </div>
+
+            <!-- Anggota 3 -->
+            <div class="member-card" onclick="showMember(3)">
+                <div class="foto-wrapper">
+                    <img src="gambar/Foto Septi.jpg" alt="Septi">
+                </div>
+                <div class="name">Septi Setiawati</div>
+                <div class="desc">User Roblox</div>
+            </div>
+
+            <!-- Anggota 4 -->
+            <div class="member-card" onclick="showMember(4)">
+                <div class="foto-wrapper">
+                    <img src="gambar/Foto Wini.jpg" alt="Wini">
+                </div>
+                <div class="name">Wini Pebriyanti</div>
+                <div class="desc">Loba Nanya</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal untuk detail anggota -->
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalName">Nama Anggota</h2>
+                <p id="modalRole">Peran Anggota</p>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="modal-img">
+                        <img id="modalImg" src="" alt="Foto Anggota">
+                    </div>
+                    <div class="modal-details">
+                        <p id="modalDesc">Deskripsi lengkap anggota akan ditampilkan di sini.</p>
+                        <p><strong>Keahlian:</strong> <span id="modalSkills">Keahlian anggota</span></p>
+                        <p><strong>Kontribusi:</strong> <span id="modalContribution">Kontribusi dalam kelompok</span></p>
+                        <div class="modal-social">
+                            <a href="#" class="social-btn" id="modalInstagram">Instagram</a>
+                            <a href="#" class="social-btn" id="modalGithub">GitHub</a>
+                            <a href="#" class="social-btn" id="modalLinkedin">LinkedIn</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Kelompok 3. <a href="#">Hubungi Kami</a></p>
+    </footer>
+
+    <script>
+        // BINTANG BERGERAK (meteor)
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 2.5 + 0.8;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.animationDelay = `${Math.random() * 8}s`;
+            star.style.animationDuration = `${Math.random() * 6 + 6}s`;
+            starsContainer.appendChild(star);
+        }
+
+        // Data anggota
+        const members = {
+            1: {
+                name: "Ihsan Rahmat",
+                role: "Anggota",
+                img: "gambar/Foto Ihsan.jpg",
+                desc: "Anggota yang kerjanya cuma dua: tidur sama main.",
+                skills: "Rebahan, scroll IG, main HP",
+                contribution: "Bantu dikit-dikit kalau bangun.",
+                instagram: "https://www.instagram.com/ihsnxxs?igsh=eHAzcmo4ZTlsb3I1",
+                github: "https://github.com/ihsanrahmat122",
+                linkedin: "https://www.linkedin.com/in/ihsan-rahmat-79b739393?trk=contact-info"
+            },
+            2: {
+                name: "Hudan Amirulloh J",
+                role: "Creative Director",
+                img: "gambar/Foto Hudan.jpg",
+                desc: "Gawe mun kapepet jeung butuh duit.",
+                skills: "Design, edit kode, mikir konsep",
+                contribution: "Lumayan loba",
+                instagram: "https://instagram.com/hudan_kelompok3",
+                github: "https://github.com/hudan-kelompok3",
+                linkedin: "https://linkedin.com/in/hudan-kelompok3"
+                },
+            3: {
+                name: "Septi Setiawati",
+                role: "Lead Developer",
+                img: "gambar/Foto Septi.jpg",
+                desc: "Suka main Roblox dimana pun dan kapan pun. Easy-going, punya goals, dan tau kapan harus fokus. #matchaholic #robloxholic",
+                skills: "Frontend, backend, debugging",
+                contribution: "Mengembangkan backend dan frontend",
+                instagram: "https://instagram.com/jenius_kelompok3",
+                github: "https://github.com/jenius-kelompok3",
+                linkedin: "https://linkedin.com/in/jenius-kelompok3"
+            },
+            4: {
+                name: "Wini Pebriyanti",
+                role: "Energizer & Tester",
+                img: "gambar/Foto Wini.jpg",
+                desc: "Kerja kalau disuruh, banyak nanya tapi kadang ga beres-beres.",
+                skills: "Testing, ngecek error, bantu dokumentasi",
+                contribution: "Bantu kalau disuruh",
+                instagram: "https://instagram.com/gila_kelompok3",
+                github: "https://github.com/gila-kelompok3",
+                linkedin: "https://linkedin.com/in/gila-kelompok3"
+            }
+        };
+
+        // Fungsi untuk menampilkan modal anggota
+        function showMember(memberId) {
+            const member = members[memberId];
+            const modal = document.getElementById('memberModal');
+            
+            document.getElementById('modalName').textContent = member.name;
+            document.getElementById('modalRole').textContent = member.role;
+            document.getElementById('modalImg').src = member.img;
+            document.getElementById('modalImg').alt = member.name;
+            document.getElementById('modalDesc').textContent = member.desc;
+            document.getElementById('modalSkills').textContent = member.skills;
+            document.getElementById('modalContribution').textContent = member.contribution;
+            
+            document.getElementById('modalInstagram').href = member.instagram;
+            document.getElementById('modalGithub').href = member.github;
+            document.getElementById('modalLinkedin').href = member.linkedin;
+            
+            modal.style.display = 'flex';
+        }
+
+        // Fungsi untuk menutup modal
+        function closeModal() {
+            document.getElementById('memberModal').style.display = 'none';
+        }
+
+        // Tutup modal jika mengklik di luar konten modal
+        window.onclick = function(event) {
+            const modal = document.getElementById('memberModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+</html>
