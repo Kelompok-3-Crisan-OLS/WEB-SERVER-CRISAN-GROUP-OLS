@@ -87,6 +87,12 @@ D --> E[Website]
 
 ---
 
+### **7. Video Install OpenLiteSpeed (OLS)**
+
+https://drive.google.com/file/d/1JuWfC35CIiCHIr1qRBj9a5CY169aDjoq/view?usp=sharing
+
+---
+
 ### **7. Kesimpulan**
 
 OpenLiteSpeed merupakan solusi web server yang cepat, ringan, dan mudah dikonfigurasi. Instalasi pada hosting publik berhasil dan menunjukkan performa yang baik untuk website produksi maupun pembelajaran.
